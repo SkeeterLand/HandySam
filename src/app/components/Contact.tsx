@@ -13,9 +13,9 @@ export default function Contact({ availableServices }: ContactProps) {
     const [state] = useActionState(sendContactForm, { ok: false });
 
     return (
-        <section id="contact" className="scroll-m-[100px] py-[100px]_0 relative overflow-hidden bg-fg/5">
+        <section id="contact" className="py-[100px]_0 relative overflow-hidden bg-fg/5">
             <div className="relative z-10 max-w-[1100px] mx-auto px-[24px]">
-                <h2 className="text-44 font-black tracking-[-1px] text-left mb-[50px] bg-[linear-gradient(135deg,var(--fg),var(--muted))] bg-clip-text text-transparent">
+                <h2 className="text-44 font-black tracking-[-1px] text-left mb-[40px] bg-[linear-gradient(135deg,var(--fg),var(--muted))] bg-clip-text text-transparent">
 
                     Get In Touch With Sam
                 </h2>

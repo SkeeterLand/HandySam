@@ -246,7 +246,7 @@ export default function Services({ services }: ServicesProps) {
         : 'transition-[transform,box-shadow,border-color] duration-350 ease-out';
 
     return (
-        <section id="services" className="py-[50px] relative overflow-hidden bg-fg/5">
+        <section id="services" className="py-[100px]_0 relative overflow-hidden bg-fg/5">
             <div className="relative z-10 max-w-[1100px] mx-auto px-[24px]">
                 <div className="text-left mb-[40px]">
                     {/* <span
@@ -260,7 +260,7 @@ export default function Services({ services }: ServicesProps) {
                     </span> */}
                     <h2
                         className={cn(
-                            'text-[44px] font-black tracking-[-1px] mb-[20px] text-fg',
+                            'text-[44px] font-black tracking-[-1px] mb-[40px] text-fg',
                             headerVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-[14px]',
                             'transition-all duration-600 ease-out'
                         )}

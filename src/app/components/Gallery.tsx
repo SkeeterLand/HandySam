@@ -40,12 +40,12 @@ export default function Gallery({ projects }: GalleryProps) {
     }, []);
 
     return (
-        <section id="projects" className="scroll-m-[100px] py-[100px]_0 relative overflow-hidden bg-fg/5">
+        <section id="projects" className="py-[100px]_0 relative overflow-hidden bg-fg/5">
             <div className="relative z-10 max-w-[1100px] mx-auto px-[24px]">
                 <div className="text-left mb-[56px]">
                     <h2
                         className={cn(
-                            'text-[44px] font-black tracking-[-1px] mb-[20px] text-fg',
+                            'text-[44px] font-black tracking-[-1px] mb-[40px] text-fg',
                             headerVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-[14px]',
                             'transition-all duration-600 ease-out'
                         )}

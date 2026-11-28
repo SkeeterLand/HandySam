@@ -13,7 +13,33 @@ const Banner: React.FC = () => {
     const [activeSection, setActiveSection] = useState('home');
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-    const navItems = NAV_ITEMS.map((item) => ({ ...item, href: `#${item.id}` }));
+    useEffect(() => {
+        // Prevent body scroll when mobile menu is open
+        if (mobileMenuOpen) {
+            document.body.style.overflow = 'hidden';
+        } else {
+            document.body.style.overflow = '';
+        }
+        return () => {
+            document.body.style.overflow = '';
+        };
+    }, [mobileMenuOpen]);
+
+    const navItems = NAV_ITEMS;
+
+    const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, id: string) => {
+        const el = document.getElementById(id);
+        if (!el) return; // cross-page link: let anchor handle it normally
+        e.preventDefault();
+
+        // Pre-collapse banner on homepage so layout is settled before scrolling
+        if (pathname === '/') {
+            setScrolled(true);
+        }
+        setTimeout(() => {
+            el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, pathname === '/' ? 200 : 50);
+    };
 
     useEffect(() => {
         // Scroll spy: highlight the nav item for the last section we've
@@ -159,6 +185,7 @@ const Banner: React.FC = () => {
                                 <li key={item.id}>
                                     <a
                                         href={item.href}
+                                        onClick={(e) => handleNavClick(e, item.id)}
                                         className={cn(
                                             'relative inline-flex items-center gap-[0.45rem] py-[0.55rem] px-[0.9rem] border border-white/9 rounded-full bg-white/1.5 text-white/76 no-underline text-[0.72rem] font-semibold tracking-[0.09em] uppercase',
                                             'transition-all duration-200 ease-out',
@@ -230,7 +257,7 @@ const Banner: React.FC = () => {
                     </div>
                 </div>
 
-                {/* Mobile bottom sheet menu */}
+                {/* Mobile side drawer menu */}
                 {mobileMenuOpen && (
                     <>
                         <div
@@ -239,20 +266,28 @@ const Banner: React.FC = () => {
                             aria-hidden="true"
                         />
                         <div
-                            className="fixed bottom-0 left-0 right-0 z-[60] bg-[#0a0a0f] border-t border-white/10 shadow-[0_-20px_60px_rgba(0,0,0,0.5)] flex flex-col"
+                            className="fixed top-0 right-0 z-[60] h-screen w-full max-w-[280px] bg-[#0a0a0f] border-l border-white/10 shadow-[-20px_0_60px_rgba(0,0,0,0.5)] flex flex-col"
                             aria-label="Mobile navigation"
                         >
-                            <div className="flex justify-center pt-[12px] pb-[6px]">
-                                <div className="w-[2rem] h-[0.4rem] rounded-full bg-white/20" />
+                            <div className="flex justify-end items-start p-[16px]">
+                                <button
+                                    type="button"
+                                    onClick={() => setMobileMenuOpen(false)}
+                                    className="w-[8px] h-[8px] rounded-full bg-white/20 border border-white/30 hover:bg-white/40"
+                                    aria-label="Close menu"
+                                />
                             </div>
-                            <div className="flex-1 overflow-y-auto p-[16px] space-y-[8px]">
+                            <div className="flex-1 overflow-y-auto p-[16px] space-y-[8px] pt-[20px]">
                                 {navItems.map((item) => {
                                     const active = isActive(item.id);
                                     return (
                                         <a
                                             key={item.id}
                                             href={item.href}
-                                            onClick={() => setMobileMenuOpen(false)}
+                                            onClick={(e) => {
+                                                handleNavClick(e, item.id);
+                                                setMobileMenuOpen(false);
+                                            }}
                                             className={cn(
                                                 'flex items-center gap-[12px] py-[14px] px-[16px] rounded-[14px] border border-transparent bg-white/6 text-white no-underline text-[0.95rem] font-semibold tracking-[0.05em] uppercase transition-colors',
                                                 active
@@ -267,13 +302,12 @@ const Banner: React.FC = () => {
                                 })}
                                 <a
                                     href="tel:9016748876"
-                                    className="mt-[8px] flex items-center gap-[12px] py-[14px] px-[16px] rounded-[14px] border border-white/10 bg-white/6 text-accent no-underline text-[0.95rem] font-semibold tracking-[0.05em] uppercase transition-colors hover:bg-white/10 hover:border-white/20"
+                                    className="mt-[16px] flex items-center gap-[12px] py-[14px] px-[16px] rounded-[14px] border border-white/10 bg-white/6 text-accent no-underline text-[0.95rem] font-semibold tracking-[0.05em] uppercase transition-colors hover:bg-white/10 hover:border-white/20"
                                 >
                                     <span className="flex items-center justify-center w-[1.15rem] h-[1.15rem] text-current"><NavigationIcon type="phone" /></span>
                                     Call: 901-674-8876
                                 </a>
                             </div>
-                            <div className="pb-[24px]" />
                         </div>
                     </>
                 )}

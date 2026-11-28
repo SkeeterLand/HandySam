@@ -11,9 +11,11 @@
 }
 
 html {
-  height: 100%;
   background: var(--bg);
   overflow-x: hidden;
+  overflow-y: auto;
+  scroll-behavior: smooth;
+  scroll-padding-top: 100px;
 }
 
 body {
