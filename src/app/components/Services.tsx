@@ -246,7 +246,7 @@ export default function Services({ services }: ServicesProps) {
         : 'transition-[transform,box-shadow,border-color] duration-350 ease-out';
 
     return (
-        <section id="services" className="py-[100px] relative overflow-hidden bg-fg/5">
+        <section id="services" className="py-[50px] relative overflow-hidden bg-fg/5">
             <div className="relative z-10 max-w-[1100px] mx-auto px-[24px]">
                 <div className="text-left mb-[40px]">
                     {/* <span
@@ -304,40 +304,11 @@ export default function Services({ services }: ServicesProps) {
 
                 {/* ── Contained horizontal scroll ─────────────────────────── */}
                 <div className="relative mt-[16px]">
-                    <button
-                        type="button"
-                        onClick={() => scrollByCard(-1)}
-                        aria-label="Scroll services left"
-                        className={cn(
-                            'hidden sm:flex absolute -left-[20px] top-1/2 -translate-y-1/2 z-20',
-                            'w-[40px] h-[40px] rounded-full items-center justify-center',
-                            'bg-card border border-border text-fg shadow-lg',
-                            'hover:border-accent hover:text-accent hover:scale-105 transition-all duration-200',
-                            canScrollLeft ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
-                        )}
-                    >
-                        <ChevronLeft />
-                    </button>
-
-                    <button
-                        type="button"
-                        onClick={() => scrollByCard(1)}
-                        aria-label="Scroll services right"
-                        className={cn(
-                            'hidden sm:flex absolute -right-[20px] top-1/2 -translate-y-1/2 z-20',
-                            'w-[40px] h-[40px] rounded-full items-center justify-center',
-                            'bg-card border border-border text-fg shadow-lg',
-                            'hover:border-accent hover:text-accent hover:scale-105 transition-all duration-200',
-                            canScrollRight ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
-                        )}
-                    >
-                        <ChevronRight />
-                    </button>
 
                     {/* ── Helper & Navigation Bar ─────────────────────────── */}
                     <div className="flex flex-wrap items-center justify-between gap-[12px] mb-[14px]">
                         <p className="text-[13px] text-muted m-0">
-                            <span className="font-bold text-fg">Step 1:</span> Click a service below to select it
+                            <span className="font-bold text-fg"></span> Click a service below to select it
                         </p>
 
                         <div className="flex items-center gap-[10px]">
@@ -381,71 +352,103 @@ export default function Services({ services }: ServicesProps) {
                         </div>
                     </div>
 
-                    <div
-                        ref={stripRef}
-                        role="region"
-                        aria-roledescription="carousel"
-                        aria-label="Services"
-                        tabIndex={0}
-                        className={cn(
-                            'flex overflow-x-auto snap-x snap-mandatory',
-                            'py-[8px] scroll-smooth cursor-grab active:cursor-grabbing',
-                            '[scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden',
-                            'focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 focus-visible:ring-offset-2 focus-visible:ring-offset-fg/5'
-                        )}
-                        style={{ gap: GAP }}
-                        onKeyDown={(e) => {
-                            if (e.key === 'ArrowRight') { e.preventDefault(); scrollByCard(1); }
-                            if (e.key === 'ArrowLeft') { e.preventDefault(); scrollByCard(-1); }
-                            if (e.key === 'Home') {
-                                e.preventDefault();
-                                stripRef.current?.scrollTo({ left: 0, behavior: reducedMotion ? 'auto' : 'smooth' });
-                            }
-                            if (e.key === 'End') {
-                                e.preventDefault();
-                                const el = stripRef.current;
-                                if (el) el.scrollTo({ left: el.scrollWidth, behavior: reducedMotion ? 'auto' : 'smooth' });
-                            }
-                        }}
-                    >
-                        {services.map((s, index) => {
-                            const isSelected = s.value === selectedId;
-                            return (
-                                <div
-                                    key={s.title}
-                                    id={`srv-${s.value}`}
-                                    data-srv
-                                    role="radio"
-                                    aria-checked={isSelected}
-                                    aria-roledescription="slide"
-                                    aria-label={`${index + 1} of ${services.length}: ${s.title}`}
-                                    tabIndex={isSelected ? 0 : -1}
-                                    onClick={() => setSelectedId(s.value)}
-                                    onKeyDown={(e) => {
-                                        if (e.key === 'Enter' || e.key === ' ') {
-                                            e.preventDefault();
-                                            setSelectedId(s.value);
-                                            return;
-                                        }
-                                        onCardKeyDown(e, index);
-                                    }}
-                                    className={cn(
-                                        'snap-start shrink-0',
-                                        'bg-card border rounded-[16px] p-[22px] relative flex flex-col gap-[16px] group overflow-hidden min-h-[260px]',
-                                        'cursor-pointer select-none',
-                                        animationClass,
-                                        isSelected
-                                            ? 'border-accent shadow-[0_8px_24px_rgba(245,158,11,0.18)]'
-                                            : 'border-border hover:-translate-y-[4px] hover:shadow-[0_16px_32px_rgba(0,0,0,0.25)] hover:border-accent/40',
-                                        cardsVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-[16px]',
-                                        !reducedMotion && cardsVisible && 'animate-[fadeUp_0.6s_ease-out_forwards]',
-                                        'focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-fg/5'
-                                    )}
-                                    style={{
-                                        width: cardWidth,
-                                        animationDelay: reducedMotion ? undefined : `${index * 0.08}s`,
-                                    }}
-                                >
+                    <div className="relative">
+                        <button
+                            type="button"
+                            onClick={() => scrollByCard(-1)}
+                            aria-label="Scroll services left"
+                            className={cn(
+                                'hidden sm:flex absolute -left-[20px] top-1/2 -translate-y-1/2 z-20',
+                                'w-[40px] h-[40px] rounded-full items-center justify-center',
+                                'bg-card border border-border text-fg shadow-lg',
+                                'hover:border-accent hover:text-accent hover:scale-105 transition-all duration-200',
+                                canScrollLeft ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
+                            )}
+                        >
+                            <ChevronLeft />
+                        </button>
+
+                        <button
+                            type="button"
+                            onClick={() => scrollByCard(1)}
+                            aria-label="Scroll services right"
+                            className={cn(
+                                'hidden sm:flex absolute -right-[20px] top-1/2 -translate-y-1/2 z-20',
+                                'w-[40px] h-[40px] rounded-full items-center justify-center',
+                                'bg-card border border-border text-fg shadow-lg',
+                                'hover:border-accent hover:text-accent hover:scale-105 transition-all duration-200',
+                                canScrollRight ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
+                            )}
+                        >
+                            <ChevronRight />
+                        </button>
+
+                        <div
+                            ref={stripRef}
+                            role="region"
+                            aria-roledescription="carousel"
+                            aria-label="Services"
+                            tabIndex={0}
+                            className={cn(
+                                'flex overflow-x-auto snap-x snap-mandatory',
+                                'pb-[24px] scroll-smooth cursor-grab active:cursor-grabbing',
+                                '[scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden',
+                                'focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 focus-visible:ring-offset-2 focus-visible:ring-offset-fg/5'
+                            )}
+                            style={{ gap: GAP }}
+                            onKeyDown={(e) => {
+                                if (e.key === 'ArrowRight') { e.preventDefault(); scrollByCard(1); }
+                                if (e.key === 'ArrowLeft') { e.preventDefault(); scrollByCard(-1); }
+                                if (e.key === 'Home') {
+                                    e.preventDefault();
+                                    stripRef.current?.scrollTo({ left: 0, behavior: reducedMotion ? 'auto' : 'smooth' });
+                                }
+                                if (e.key === 'End') {
+                                    e.preventDefault();
+                                    const el = stripRef.current;
+                                    if (el) el.scrollTo({ left: el.scrollWidth, behavior: reducedMotion ? 'auto' : 'smooth' });
+                                }
+                            }}
+                        >
+                            {services.map((s, index) => {
+                                const isSelected = s.value === selectedId;
+                                return (
+                                    <div key={s.title} className="relative shrink-0">
+                                        <div
+                                            key={s.title}
+                                            id={`srv-${s.value}`}
+                                        data-srv
+                                        role="radio"
+                                        aria-checked={isSelected}
+                                        aria-roledescription="slide"
+                                        aria-label={`${index + 1} of ${services.length}: ${s.title}`}
+                                        tabIndex={isSelected ? 0 : -1}
+                                        onClick={() => setSelectedId(s.value)}
+                                        onKeyDown={(e) => {
+                                            if (e.key === 'Enter' || e.key === ' ') {
+                                                e.preventDefault();
+                                                setSelectedId(s.value);
+                                                return;
+                                            }
+                                            onCardKeyDown(e, index);
+                                        }}
+                                        className={cn(
+                                            'snap-start shrink-0',
+                                            'bg-card border rounded-[16px] p-[22px] relative flex flex-col gap-[16px] group min-h-[260px]',
+                                            'cursor-pointer select-none',
+                                            animationClass,
+                                            isSelected
+                                                ? 'border-accent shadow-[0_8px_24px_rgba(245,158,11,0.18)]'
+                                                : 'border-border hover:-translate-y-[4px] hover:shadow-[0_16px_32px_rgba(0,0,0,0.25)] hover:border-accent/40',
+                                            cardsVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-[16px]',
+                                            !reducedMotion && cardsVisible && 'animate-[fadeUp_0.6s_ease-out_forwards]',
+                                            'focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-fg/5'
+                                        )}
+                                        style={{
+                                            width: cardWidth,
+                                            animationDelay: reducedMotion ? undefined : `${index * 0.08}s`,
+                                        }}
+                                    >
                                     <div
                                         aria-hidden
                                         className={cn(
@@ -495,9 +498,63 @@ export default function Services({ services }: ServicesProps) {
                                             ))}
                                         </div>
                                     )}
+
+                                    {/* Selected-card actions — vertical center on card bottom border line */}
+                                    <div
+                                        className={cn(
+                                            'absolute left-1/2 top-full -translate-x-[50%] -translate-y-[50%] z-[50] flex flex-col gap-[8px] transition-all duration-200',
+                                            isSelected
+                                                ? 'opacity-100 pointer-events-auto'
+                                                : 'opacity-0 pointer-events-none'
+                                        )}
+                                    >
+                                        <div className="flex justify-center gap-[8px]">
+                                            {s.learnMoreLink && (
+                                                <Button
+                                                    asChild
+                                                    variant="accent"
+                                                    size="sm"
+                                                    className={cn(
+                                                        'w-[130px] text-center text-[11px] font-bold tracking-[0.5px] uppercase hover:text-white!important transition-all duration-200',
+                                                        !isSelected
+                                                            ? 'opacity-0 pointer-events-none'
+                                                            : 'opacity-100 pointer-events-auto'
+                                                    )}
+                                                >
+                                                    <a href={s.learnMoreLink}>Learn More</a>
+                                                </Button>
+                                            )}
+                                            <Button
+                                                asChild
+                                                variant="accent"
+                                                size="sm"
+                                                className={cn(
+                                                    'w-[130px] text-center text-[11px] font-bold tracking-[0.5px] uppercase hover:text-white!important transition-all duration-200',
+                                                    !isSelected
+                                                        ? 'opacity-0 pointer-events-none'
+                                                        : 'opacity-100 pointer-events-auto'
+                                                )}
+                                            >
+                                                <a
+                                                    href="#contact"
+                                                    onClick={(e) => {
+                                                        e.preventDefault();
+                                                        handleBookNow();
+                                                        document.getElementById('contact')?.scrollIntoView({
+                                                            behavior: reducedMotion ? 'auto' : 'smooth',
+                                                        });
+                                                    }}
+                                                >
+                                                    Book Now
+                                                </a>
+                                            </Button>
+                                        </div>
+                                    </div>
+                                </div>
                                 </div>
                             );
                         })}
+                    </div>
                     </div>
 
                     {/* Edge fades */}
@@ -553,7 +610,7 @@ export default function Services({ services }: ServicesProps) {
                     </div>
 
                     {/* ── Single shared action bar ─────────────────────── */}
-                    <div
+                    {/* <div
                         className={cn(
                             'mt-[24px] flex flex-col sm:flex-row sm:items-center gap-[12px] sm:gap-[16px]',
                             'bg-card border border-border rounded-[16px] p-[16px] sm:p-[18px]',
@@ -597,8 +654,8 @@ export default function Services({ services }: ServicesProps) {
                                 </a>
                             </Button>
                         </div>
-                    </div>
-                </div>
+                    </div>*/}
+                </div> 
             </div>
         </section>
     );
