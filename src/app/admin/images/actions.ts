@@ -1,6 +1,5 @@
 'use server';
 
-import sharp from 'sharp';
 import { isAdmin } from '@/lib/admin';
 import { getImagesCollection } from '@/lib/mongodb';
 
@@ -76,7 +75,8 @@ export async function uploadImage(
         }
 
         // Convert to WebP with sharp (resize + quality match existing optimization)
-        const webpBuffer = await sharp(arrayBuffer)
+        const sharpModule = await import('sharp');
+        const webpBuffer = await sharpModule.default(arrayBuffer)
             .resize({ width: MAX_WIDTH, withoutEnlargement: true })
             .webp({ quality: QUALITY, effort: 4 })
             .toBuffer();
