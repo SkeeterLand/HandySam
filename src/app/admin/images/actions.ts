@@ -199,12 +199,16 @@ async function listImageFoldersFromImageKit(): Promise<string[]> {
 
 export async function listImageFolders(): Promise<string[]> {
     const mongoFolders: string[] = [];
-    const collection = await getImagesCollection();
-    if (collection) {
-        const docs = await collection
-            .distinct('folder')
-            .catch(() => [] as string[]);
-        mongoFolders.push(...docs.sort());
+    try {
+        const collection = await getImagesCollection();
+        if (collection) {
+            const docs = await collection
+                .distinct('folder')
+                .catch(() => [] as string[]);
+            mongoFolders.push(...docs.sort());
+        }
+    } catch (err) {
+        console.error('listImageFolders: MongoDB error:', err);
     }
 
     const ikFolders = await listImageFoldersFromImageKit();
