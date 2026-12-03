@@ -6,9 +6,6 @@
  * SESSION_SECRET so it cannot be forged, and isAdmin() verifies the
  * signature on every request so the admin UI never renders for
  * unauthenticated visitors.
- *
- * In development (no Cloudflare), we bypass the check so you can work
- * locally without logging in.
  */
 
 import { compare } from 'bcryptjs';
@@ -47,10 +44,6 @@ function verifySessionCookie(cookieValue: string | undefined): boolean {
 }
 
 export async function isAdmin(): Promise<boolean> {
-    if (process.env.NODE_ENV === 'development') {
-        return true;
-    }
-
     const { cookies } = await import('next/headers');
     const cookieStore = await cookies();
     const session = cookieStore.get('admin_session');

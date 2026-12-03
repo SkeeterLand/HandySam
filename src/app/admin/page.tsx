@@ -29,6 +29,12 @@ export default function AdminDashboard() {
                     description="Upload and manage gallery images"
                     icon="🖼️"
                 />
+                <AdminCard
+                    href="/admin/invoices"
+                    title="Invoices"
+                    description="Create, edit, and send invoices to customers"
+                    icon="🧾"
+                />
             </div>
         </div>
     );

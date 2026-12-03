@@ -301,6 +301,132 @@ export async function projectDelete(slug: string) {
     return { success: true, deletedCount: result.deletedCount };
 }
 
+/* ---------------- invoices (MongoDB 'invoices' collection) ---------------- */
+
+export interface InvoiceLineItem {
+    description: string;
+    quantity: number;
+    rate: number;
+    amount: number;
+}
+
+export interface Invoice {
+    invoiceNumber: string;
+    customerName: string;
+    customerEmail: string;
+    amount: number;
+    status: 'unpaid' | 'paid';
+    dueDate: string;
+    lineItems: InvoiceLineItem[];
+    notes: string; // markdown
+    createdAt: Date;
+    updatedAt: Date;
+}
+
+export async function getInvoicesCollection() {
+    return getCollection('invoices');
+}
+
+export async function getAllInvoices(): Promise<Invoice[]> {
+    const collection = await getInvoicesCollection();
+    if (!collection) return [];
+    const docs = await collection.find({}).sort({ createdAt: -1 }).toArray();
+    return docs.map((doc) => {
+        const { _id, ...rest } = doc;
+        return rest as unknown as Invoice;
+    });
+}
+
+export async function getInvoiceById(id: string): Promise<Invoice | null> {
+    const collection = await getInvoicesCollection();
+    if (!collection) return null;
+    const doc = await collection.findOne({ invoiceNumber: id });
+    if (!doc) return null;
+    const { _id, ...rest } = doc;
+    return rest as unknown as Invoice;
+}
+
+export async function getNextInvoiceNumber(): Promise<string> {
+    const collection = await getInvoicesCollection();
+    if (!collection) return 'INV-001';
+    const last = await collection.findOne({}, { sort: { invoiceNumber: -1 } });
+    if (!last) return 'INV-001';
+    const num = parseInt(String(last.invoiceNumber).replace('INV-', ''), 10) || 0;
+    return `INV-${String(num + 1).padStart(3, '0')}`;
+}
+
+export async function saveInvoice(invoice: Partial<Invoice> & { invoiceNumber?: string }): Promise<{ ok: boolean; error: string | null; invoiceNumber?: string }> {
+    const collection = await getInvoicesCollection();
+    if (!collection) {
+        return { ok: false, error: 'Database unavailable' };
+    }
+
+    const invoiceNumber = invoice.invoiceNumber ?? (await getNextInvoiceNumber());
+    const now = new Date();
+
+    // Amount is derived from line items (qty * rate), not stored separately
+    const amount = (invoice.lineItems ?? []).reduce(
+        (sum, item) => sum + item.quantity * item.rate,
+        0,
+    );
+
+    const doc: Record<string, unknown> = {
+        invoiceNumber,
+        customerName: invoice.customerName ?? '',
+        customerEmail: invoice.customerEmail ?? '',
+        amount,
+        status: invoice.status ?? 'unpaid',
+        dueDate: invoice.dueDate ?? '',
+        lineItems: invoice.lineItems ?? [],
+        notes: invoice.notes ?? '',
+        updatedAt: now,
+    };
+
+    if (!invoice.invoiceNumber) {
+        doc.createdAt = now;
+    }
+
+    await collection.updateOne(
+        { invoiceNumber },
+        { $set: doc },
+        { upsert: true },
+    );
+
+    return { ok: true, error: null, invoiceNumber };
+}
+
+export async function markInvoicePaid(invoiceNumber: string): Promise<{ ok: boolean; error: string | null }> {
+    const collection = await getInvoicesCollection();
+    if (!collection) {
+        return { ok: false, error: 'Database unavailable' };
+    }
+
+    const result = await collection.updateOne(
+        { invoiceNumber },
+        { $set: { status: 'paid', updatedAt: new Date() } },
+    );
+
+    if (result.matchedCount === 0) {
+        return { ok: false, error: 'Invoice not found' };
+    }
+
+    return { ok: true, error: null };
+}
+
+export async function deleteInvoice(invoiceNumber: string): Promise<{ ok: boolean; error: string | null }> {
+    const collection = await getInvoicesCollection();
+    if (!collection) {
+        return { ok: false, error: 'Database unavailable' };
+    }
+
+    const result = await collection.deleteOne({ invoiceNumber });
+    if (result.deletedCount === 0) {
+        return { ok: false, error: 'Invoice not found' };
+    }
+
+    return { ok: true, error: null };
+}
+
 /**
  * Complete upsert-ready update: filter + $set, for updateOne.
  */

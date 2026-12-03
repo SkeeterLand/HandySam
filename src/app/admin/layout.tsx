@@ -9,7 +9,7 @@ export default async function AdminLayout({
 }) {
     const authorized = await isAdmin();
     if (!authorized) {
-        redirect('/admin/login');
+        redirect('/login');
     }
 
     return (
@@ -49,6 +49,14 @@ export default async function AdminLayout({
                             className="block px-[16px] py-[10px] rounded-[10px] border border-transparent text-fg hover:bg-white/5 hover:border-white/8 transition-colors"
                         >
                             Images
+                        </a>
+                    </li>
+                    <li>
+                        <a
+                            href="/admin/invoices"
+                            className="block px-[16px] py-[10px] rounded-[10px] border border-transparent text-fg hover:bg-white/5 hover:border-white/8 transition-colors"
+                        >
+                            Invoices
                         </a>
                     </li>
                 </ul>

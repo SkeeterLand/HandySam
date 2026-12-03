@@ -39,6 +39,6 @@ export async function adminLogout() {
         path: '/',
         maxAge: 0,
     });
-    redirect('/admin/login');
+    redirect('/login');
     return;
 }
